@@ -214,8 +214,7 @@ export async function getFirstWorkRetryAvailability(
   }
   if (parseWorkspaceKey(worktreeId)?.type === 'folder') {
     const pending =
-      deps.isPendingFirstAgentMessageRename?.(worktreeId) === true &&
-      !!deps.getFolderWorkspacePath?.(worktreeId)
+      deps.canAutoNameDisplay?.(worktreeId) === true && !!deps.getFolderWorkspacePath?.(worktreeId)
     return pending ? { available: true, runningAttemptId: null } : unavailable
   }
   const repo = deps.getRepo(getRepoIdFromWorktreeId(worktreeId))

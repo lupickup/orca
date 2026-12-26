@@ -1,4 +1,6 @@
 import { humanizeBranchSlug } from '../../../shared/source-control/ai/naming/branch-name-from-work'
+import type { Repo } from '../../../shared/repository/repo-types'
+import { getCommitMessageModelDiscoveryHostKey } from '../../../shared/source-control/ai/generation/commit-message-host-key'
 import { prepareGenerationTarget } from './first-work-generation-target'
 import type { FirstWorkBranchRenameDeps } from './first-work-branch-rename'
 import {
@@ -11,23 +13,31 @@ import {
 import type { FirstWorkAttempt, FirstWorkRenameVerdict } from './first-work-rename-attempts'
 import { WORKSPACE_NAME_ENVIRONMENT_FAILED_HEADLINE } from '../../../shared/worktree/branch-auto-rename-failure-headlines'
 
-export async function runFolderWorkspaceTitleAutoRename(
+export type WorkspaceTitleTarget = {
+  cwd: string
+  repo: Repo | null
+  hostKey: ReturnType<typeof getCommitMessageModelDiscoveryHostKey>
+}
+
+/** Names a workspace by title only: folder workspaces, and Git worktrees whose branch cannot be renamed. */
+export async function runWorkspaceTitleAutoRename(
   worktreeId: string,
   source: FirstWorkContextSource,
   deps: FirstWorkBranchRenameDeps,
   attempt: FirstWorkAttempt,
-  verdicts: FirstWorkVerdictBuilders
+  verdicts: FirstWorkVerdictBuilders,
+  titleTarget?: WorkspaceTitleTarget
 ): Promise<FirstWorkRenameVerdict> {
   const { stop, defer, failed } = verdicts
   if (deps.isFolderWorkspaceWslMoveBlocked?.(worktreeId) === true) {
     return defer('project-moving', 'a WSL move is taking the workspace')
   }
-  if (deps.isPendingFirstAgentMessageRename?.(worktreeId) !== true) {
-    return stop('already-named', 'folder workspace is not pending title rename', true)
+  if (deps.canAutoNameDisplay?.(worktreeId) !== true) {
+    return stop('already-named', 'workspace name is not automatic', true)
   }
-  const folderPath = deps.getFolderWorkspacePath?.(worktreeId)
-  if (!folderPath) {
-    return stop('unavailable', 'folder workspace path unavailable')
+  const cwd = titleTarget?.cwd ?? deps.getFolderWorkspacePath?.(worktreeId)
+  if (!cwd) {
+    return stop('unavailable', 'workspace path unavailable')
   }
 
   const originalDisplayName = deps.getCurrentDisplayName(worktreeId)
@@ -38,9 +48,9 @@ export async function runFolderWorkspaceTitleAutoRename(
   } = await import('../../text-generation/commit-message-text-generation')
   const resolvedParams = resolveTextGenerationParams(
     settings,
-    'local',
+    titleTarget?.hostKey ?? 'local',
     'branchName',
-    null,
+    titleTarget?.repo ?? null,
     attempt.workspaceAgent
   )
   if (!resolvedParams.ok) {
@@ -52,7 +62,7 @@ export async function runFolderWorkspaceTitleAutoRename(
     return { outcome: resolved.outcome, settles: false }
   }
   const prepared = await prepareGenerationTarget(
-    { worktreeId, cwd: folderPath },
+    { worktreeId, cwd },
     resolvedParams.params.agentId,
     deps
   )
@@ -76,10 +86,10 @@ export async function runFolderWorkspaceTitleAutoRename(
   )
   // Generation may outlive a manual rename or workspace removal.
   if (
-    deps.isPendingFirstAgentMessageRename?.(worktreeId) !== true ||
+    deps.canAutoNameDisplay?.(worktreeId) !== true ||
     deps.getCurrentDisplayName(worktreeId) !== originalDisplayName
   ) {
-    return stop('already-named', 'folder workspace changed during generation', true)
+    return stop('already-named', 'workspace name changed during generation', true)
   }
   if (deps.isFolderWorkspaceWslMoveBlocked?.(worktreeId) === true) {
     return defer('project-moving', 'a WSL move started during generation')
@@ -98,6 +108,27 @@ export async function runFolderWorkspaceTitleAutoRename(
   deps.setDisplayName(worktreeId, newDisplayName)
   deps.setRenameError(worktreeId, null)
   deps.onRenamed(worktreeId)
-  console.info(`[auto-branch-rename] renamed folder workspace title -> "${newDisplayName}"`)
+  console.info(`[auto-branch-rename] renamed workspace title -> "${newDisplayName}"`)
   return { outcome: { kind: 'renamed' }, settles: true }
+}
+
+/** A branch we must keep can still leave a placeholder display name that a first prompt replaces. */
+export async function titleOnlyFallback(
+  worktreeId: string,
+  source: FirstWorkContextSource,
+  deps: FirstWorkBranchRenameDeps,
+  attempt: FirstWorkAttempt,
+  verdicts: FirstWorkVerdictBuilders,
+  cwd: string,
+  repo: Repo,
+  keptVerdict: () => FirstWorkRenameVerdict
+): Promise<FirstWorkRenameVerdict> {
+  if (deps.canAutoNameDisplay?.(worktreeId) !== true) {
+    return keptVerdict()
+  }
+  return runWorkspaceTitleAutoRename(worktreeId, source, deps, attempt, verdicts, {
+    cwd,
+    repo,
+    hostKey: getCommitMessageModelDiscoveryHostKey(null)
+  })
 }

@@ -1,3 +1,4 @@
+import { canAutoNameDisplay } from './first-work-display-name-eligibility'
 import type { OptionalStorePartsPick } from '../../persistence/loading-store/store-parts'
 import { access } from 'node:fs/promises'
 import { parseWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
@@ -104,6 +105,7 @@ export function firstWorkRenameDeps(
             true
         : store.getWorktreeMeta(worktreeId)?.pendingFirstAgentMessageRename === true
     },
+    canAutoNameDisplay: (worktreeId) => canAutoNameDisplay(store, worktreeId, localMeta),
     canRenameOrcaCreatedBranch: (worktreeId) => {
       const meta = localMeta(worktreeId)
       // A creature-like name alone cannot prove Orca owns the branch.
