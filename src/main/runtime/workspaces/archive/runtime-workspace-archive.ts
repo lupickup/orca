@@ -16,7 +16,10 @@ import { readWorktreeMetaForHost } from '../../../persistence/host-qualified-wor
 import { hostWorktreeTarget } from '../../../../shared/worktree/host-qualified-identity'
 import { assertWslMoveRepoWritable } from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { findPendingWorktreeRemovalConflict } from '../../../workspaces/removal/worktree-removal-table'
-import { withProjectWorktreeCreate } from '../../../workspaces/creation/worktree-create-in-flight'
+import {
+  assertWorktreeCreateAllowed,
+  withProjectWorktreeCreate
+} from '../../../workspaces/creation/worktree-create-in-flight'
 import {
   getExplicitWorktreeIdSelector,
   type RemoveManagedWorktreeOptions,
@@ -194,6 +197,7 @@ export class RuntimeWorkspaceArchive {
       throw new Error('This workspace is not archived in a tracked Git project.')
     }
     const repo = owner.repo
+    assertWorktreeCreateAllowed(repo)
     const hostId = getRepoExecutionHostId(repo)
     const archived = readWorktreeMetaForHost(store, worktreeId, hostId)?.archivedCheckout
     if (!archived) {

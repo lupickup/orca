@@ -9,10 +9,12 @@ export type RepositoryPaneRepoUpdate = Omit<
   | 'ghAccount'
   | 'workspaceCleanupPolicy'
   | 'browserProfileId'
+  | 'stayOnMain'
 > & {
   sourceControlAi?: Repo['sourceControlAi'] | null
   externalWorktreeVisibility?: Repo['externalWorktreeVisibility'] | null
   ghAccount?: GhAccountBinding | null
   workspaceCleanupPolicy?: Repo['workspaceCleanupPolicy'] | null
   browserProfileId?: string | null
+  stayOnMain?: boolean | null
 }

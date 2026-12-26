@@ -80,6 +80,7 @@ export function registerRepoUpdateHandler(
           hiddenAt?: Repo['hiddenAt'] | null
           ghAccount?: GhAccountBinding | null
           browserProfileId?: string | null
+          stayOnMain?: boolean | null
           importedExternalWorktreePathsBase?: string[]
           forgottenWorktreePathsRestore?: string[]
         }

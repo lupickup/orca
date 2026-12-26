@@ -13,11 +13,15 @@ type NewWorkspaceDialogRepo = Pick<
   'id' | 'path' | 'kind' | 'connectionId' | 'executionHostId' | 'hiddenAt'
 >
 
-export function getNewWorkspaceDialogEligibleRepos<T extends Pick<Repo, 'path' | 'connectionId'>>(
-  repos: readonly T[]
-): T[] {
+export function getNewWorkspaceDialogEligibleRepos<
+  T extends Pick<Repo, 'path' | 'connectionId'> & Partial<Pick<Repo, 'stayOnMain'>>
+>(repos: readonly T[]): T[] {
   // Runtime-owned SSH repos are hidden plumbing. Selecting them after VM creation seeds a recipe-less repo and hides Run on in the next create.
-  return repos.filter((repo) => Boolean(repo.path) && !isRuntimeOwnedSshTargetId(repo.connectionId))
+  // Stay-on-main repos refuse worktree creation, so they never appear as a create target.
+  return repos.filter(
+    (repo) =>
+      Boolean(repo.path) && !repo.stayOnMain && !isRuntimeOwnedSshTargetId(repo.connectionId)
+  )
 }
 
 export function resolveNewWorkspaceDialogRepoId({

@@ -19,6 +19,7 @@ import { RepositoryWindowsRuntimeSection } from './runtime/RepositoryWindowsRunt
 import { RepositoryForkSyncSection } from './source-control/RepositoryForkSyncSection'
 import { RepositoryGitHubAccountSection } from './source-control/RepositoryGitHubAccountSection'
 import { RepositoryWorktreeDefaultsSection } from './worktrees/RepositoryWorktreeDefaultsSection'
+import { RepositoryStayOnMainSection } from './worktrees/RepositoryStayOnMainSection'
 import type { ProjectRuntimeSessionSummary } from './runtime/repository-runtime-session-summary'
 
 type RepositoryIdentitySearchRowsProps = {
@@ -156,6 +157,11 @@ export function RepositoryIdentitySearchRows(
             settings={props.repoOwnerSettings}
             updateRepo={updateSelectedRepo}
             refreshRepo={props.refreshRepoWorktrees}
+            forceVisible={forceVisible}
+          />
+          <RepositoryStayOnMainSection
+            repo={repo}
+            updateRepo={updateSelectedRepo}
             forceVisible={forceVisible}
           />
         </>

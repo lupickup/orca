@@ -20,6 +20,7 @@ import { RepositoryJiraProjectSection } from '../RepositoryJiraProjectSection'
 import { RepositorySidebarVisibilitySection } from '../RepositorySidebarVisibilitySection'
 import { RepositoryWorkspaceCleanupSection } from '../workspace-cleanup/RepositoryWorkspaceCleanupSection'
 import { RepositoryWorktreeDefaultsSection } from '../worktrees/RepositoryWorktreeDefaultsSection'
+import { RepositoryStayOnMainSection } from '../worktrees/RepositoryStayOnMainSection'
 import { WorktreeSymlinksSection } from '../worktrees/WorktreeSymlinksSection'
 import { SparsePresetSettingsSection } from '../worktrees/SparsePresetSettingsSection'
 import { RepositoryFormatterSection } from '../RepositoryFormatterSection'
@@ -188,6 +189,11 @@ export function ProjectSettingsSubpageView(
                 settings={props.repoOwnerSettings}
                 updateRepo={updateSelectedRepo}
                 refreshRepo={props.refreshRepoWorktrees}
+                forceVisible
+              />
+              <RepositoryStayOnMainSection
+                repo={repo}
+                updateRepo={updateSelectedRepo}
                 forceVisible
               />
             </SettingsGroup>
