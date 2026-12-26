@@ -280,6 +280,8 @@ export async function activateBackendRuntime(
   const rpc = createOrcadRuntimeRpcServer(runtime, runtimeUserDataPath, host.options, bindHost)
   pairedEnvironments.bindRpc(rpc)
   runtime.setAgentSenderPeerKey(() => rpc.getE2EEPublicKey())
+  const { installOrcadMobileRelay } = await import('../orcad/host-runtime/orcad-mobile-relay-hosts')
+  installOrcadMobileRelay(rpc, runtime, runtimeUserDataPath, registerCleanup, host.options)
   // Stop RPC before cleanup can tear down writers and runtime state.
   registerCleanup(() => rpc.stop())
   clearRuntimeMetadataAtStop(runtimeUserDataPath, runtime.getRuntimeId())
