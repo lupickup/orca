@@ -98,6 +98,7 @@ export type RepositoryApi = {
       ghAccount?: GhAccountBinding | null
       workspaceCleanupPolicy?: Repo['workspaceCleanupPolicy'] | null
       browserProfileId?: string | null
+      stayOnMain?: boolean | null
       importedExternalWorktreePathsBase?: string[]
       forgottenWorktreePathsRestore?: string[]
     }

@@ -92,10 +92,19 @@ export const REPO_HANDLERS: Record<string, CommandHandler> = {
     const visibility = getOptionalStringFlag(flags, 'external-worktree-visibility')
     const browserProfile = getOptionalStringFlag(flags, 'browser-profile')
     const upstream = getOptionalStringFlagAllowingEmpty(flags, 'upstream')
-    if (visibility === undefined && browserProfile === undefined && upstream === undefined) {
+    const stayOnMainFlag = getOptionalStringFlag(flags, 'stay-on-main')
+    if (stayOnMainFlag !== undefined && stayOnMainFlag !== 'true' && stayOnMainFlag !== 'false') {
+      throw new RuntimeClientError('invalid_argument', '--stay-on-main must be true or false.')
+    }
+    if (
+      visibility === undefined &&
+      browserProfile === undefined &&
+      upstream === undefined &&
+      stayOnMainFlag === undefined
+    ) {
       throw new RuntimeClientError(
         'invalid_argument',
-        'Pass --upstream, --external-worktree-visibility, or --browser-profile.'
+        'Pass --upstream, --external-worktree-visibility, --browser-profile, or --stay-on-main.'
       )
     }
     if (
@@ -123,7 +132,8 @@ export const REPO_HANDLERS: Record<string, CommandHandler> = {
         ...(visibility === undefined
           ? {}
           : { externalWorktreeVisibility: visibility === 'inherit' ? null : visibility }),
-        ...(browserProfileId === undefined ? {} : { browserProfileId })
+        ...(browserProfileId === undefined ? {} : { browserProfileId }),
+        ...(stayOnMainFlag === undefined ? {} : { stayOnMain: stayOnMainFlag === 'true' })
       }
     })
     // A host from before per-repo browser profiles drops the field and still answers with its row.

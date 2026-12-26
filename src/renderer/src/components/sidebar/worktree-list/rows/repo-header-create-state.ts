@@ -38,6 +38,15 @@ export function getRepoHeaderCreateState(
     }
   }
 
+  if (input.repo.stayOnMain) {
+    const message = t(
+      'components.sidebar.repo.header.create.state.stayOnMain',
+      '{{value0}} stays on main; new worktrees are turned off',
+      { value0: input.label }
+    )
+    return { disabled: true, tooltip: message, ariaLabel: message, requiresSshReconnect: false }
+  }
+
   const sshGate = getSelectedRepoSshGate(input.sshGate)
   if (sshGate.selectedRepoRequiresConnection) {
     return {

@@ -94,6 +94,7 @@ export function sanitizeRepoUpdatesForPersistence<
   > & {
     ghAccount?: GhAccountBinding | null
     browserProfileId?: string | null
+    stayOnMain?: boolean | null
   }
 >(updates: T): T {
   const sanitized = { ...updates }
@@ -209,4 +210,15 @@ export function sanitizeRepoUpdatesForPersistence<
     }
   }
   return sanitized
+}
+
+/** Stay-on-main is stored only when on; any falsy update clears it from the row and the patch. */
+export function clearStayOnMainWhenOff(
+  repo: Pick<Repo, 'stayOnMain'>,
+  updates: { stayOnMain?: boolean | null }
+): void {
+  if ('stayOnMain' in updates && !updates.stayOnMain) {
+    delete repo.stayOnMain
+    delete updates.stayOnMain
+  }
 }

@@ -13,10 +13,12 @@ import { assertWslMoveRepoWritable } from '../../../persistence/moving-wsl-proje
 import type { WorkspaceCreationHandle } from '../lifecycle/workspace-lifecycle-creations'
 import { workspaceLifecycleKey } from '../lifecycle/workspace-lifecycle-commands'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { withProjectWorktreeCreate } from '../../../workspaces/creation/worktree-create-in-flight'
+import {
+  assertWorktreeCreateAllowed,
+  withProjectWorktreeCreate
+} from '../../../workspaces/creation/worktree-create-in-flight'
 import { extendOrcaWorktreeSettle } from '../../../workspaces/catalog/orca-worktree-mutation-echo'
 import { createdWorktreeLifecycleIdentity } from '../lifecycle/worktree-lifecycle-event'
-
 import type { ManagedWorktreeCreationHost } from './managed-worktree-creation-host'
 import type { WorktreeStartupPlans } from '../startup/worktree-startup-plans'
 import type { CreatedWorktreeTerminals } from '../startup/created-worktree-terminals'
@@ -61,7 +63,7 @@ export class ManagedWorktreeCreation {
       args.startupSessionOptions ?? args.startupLaunchPreferences
     )
 
-    const repo = await this.host.resolveRepo(args.repoSelector)
+    const repo = assertWorktreeCreateAllowed(await this.host.resolveRepo(args.repoSelector))
     return withProjectWorktreeCreate(repo, async () => {
       const { applyWorkspaceCreatePluginHook } =
         await import('../../../plugins/hooks/workspace-create-plugin-hook')

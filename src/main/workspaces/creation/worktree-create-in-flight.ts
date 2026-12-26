@@ -2,6 +2,7 @@ import { realpath } from 'node:fs/promises'
 import { basename, dirname, resolve } from 'node:path'
 import { toWindowsWslPath } from '../../../shared/file-access/wsl-paths'
 import { areWorktreePathsEqual } from '../../git/worktrees/catalog/worktree-path-comparison'
+import type { Repo } from '../../../shared/repository/repo-types'
 import {
   getRepoHostIdentity,
   type RepoHostTarget
@@ -38,6 +39,21 @@ export async function withProjectWorktreeCreate<T>(
       openCreatesByProject.set(key, remaining)
     }
   }
+}
+
+export class StayOnMainWorktreeCreateError extends Error {
+  readonly code = 'stay_on_main'
+  constructor() {
+    super('This project is set to stay on main; workspaces and branches cannot be created.')
+    this.name = 'StayOnMainWorktreeCreateError'
+  }
+}
+
+export function assertWorktreeCreateAllowed<T extends Pick<Repo, 'stayOnMain'>>(repo: T): T {
+  if (repo.stayOnMain) {
+    throw new StayOnMainWorktreeCreateError()
+  }
+  return repo
 }
 
 /** A create that outlives its project lands a workspace no project owns. */

@@ -27201,6 +27201,15 @@
         "filesStayLine": "Its files stay on {{host}}.",
         "removing": "Removing…",
         "wslOfflineLine": "{{name}} has files in {{distro}}, which Orca no longer opens from Windows. Orca stops its terminals and forgets it, leaving every file where it is."
+      },
+      "repo": {
+        "header": {
+          "create": {
+            "state": {
+              "stayOnMain": "{{value0}} stays on main; new worktrees are turned off"
+            }
+          }
+        }
       }
     },
     "notes": {
@@ -27264,6 +27273,14 @@
         "moreFailures": "…and {{count}} more",
         "addedCount_other": "Added {{count}} files"
       }
+    },
+    "RepositoryStayOnMainSection": {
+      "title": "Stay on main",
+      "description": "Keep every thread on the main checkout. Orca will not create workspaces or branches for this project; Git status, diffs and commits keep working.",
+      "keywordWorktree": "worktree",
+      "keywordBranch": "branch",
+      "keywordMain": "main",
+      "saveFailed": "Could not save. Try again."
     }
   },
   "dashboardPopout": {

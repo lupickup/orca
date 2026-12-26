@@ -117,6 +117,8 @@ export type Repo = {
   orcadRetained?: OrcadRetainedMarker
   /** Dictation terms used only in this repo, kept in Orca (on the repo's host), never in the checkout. */
   dictationTerms?: DictationTerm[]
+  /** Keeps threads on the canonical checkout: Orca refuses to create worktrees or branches for this repo. */
+  stayOnMain?: true
   /** Browser profile new tabs in this repo use, on the repo's own host. Absent follows the Browser setting. */
   browserProfileId?: string
 }
